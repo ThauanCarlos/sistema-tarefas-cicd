@@ -1,0 +1,37 @@
+stages:
+  - test
+  - build
+  - deploy
+
+variables:
+  DOCKER_IMAGE: thauancarlos/sistema-tarefas:$CI_COMMIT_SHORT_SHA
+
+test:
+  stage: test
+  image: python:3.9-alpine
+  script:
+    - pip install -r requirements.txt
+    - python -m pytest test_app.py -v
+  only:
+    - main
+
+build:
+  stage: build
+  image: docker:latest
+  services:
+    - docker:dind
+  script:
+    - docker login -u $DOCKER_HUB_USER -p $DOCKER_HUB_PASSWORD
+    - docker build -t $DOCKER_IMAGE .
+    - docker push $DOCKER_IMAGE
+  only:
+    - main
+
+deploy:
+  stage: deploy
+  image: alpine:latest
+  script:
+    - echo "Deploy realizado para produção!"
+    - echo "Imagem: $DOCKER_IMAGE"
+  only:
+    - main
