@@ -8,7 +8,7 @@ variables:
 
 test:
   stage: test
-  image: python:3.9-alpine
+  image: python:3.12-alpine
   script:
     - pip install -r requirements.txt
     - python -m pytest test_app.py -v
